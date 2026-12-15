@@ -3,6 +3,7 @@ package com.heaton.funnyvote.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.heaton.funnyvote.data.repository.VoteRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -10,6 +11,8 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val repository: VoteRepository
 ) : ViewModel() {
+
+    private var loadVotesJob: Job? = null
 
     private val _uiState = MutableStateFlow(HomeUiState(isLoading = true))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
@@ -56,7 +59,8 @@ class HomeViewModel(
 
     private fun loadVotes() {
         val currentTab = _uiState.value.selectedTab
-        viewModelScope.launch {
+        loadVotesJob?.cancel()
+        loadVotesJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             repository.getVotesByCategory(currentTab)
                 .catch { e ->
@@ -69,7 +73,8 @@ class HomeViewModel(
     }
 
     private fun performSearch(query: String) {
-        viewModelScope.launch {
+        loadVotesJob?.cancel()
+        loadVotesJob = viewModelScope.launch {
             repository.searchVotes(query)
                 .catch { e ->
                     _uiState.update { it.copy(message = e.message) }

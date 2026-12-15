@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.heaton.funnyvote.data.repository.VoteRepository
 import com.heaton.funnyvote.ui.navigation.VoteDetailRoute
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -17,6 +18,8 @@ class VoteDetailViewModel(
 
     private var activeVoteCode: String = savedStateHandle.get<String>("voteCode")
         ?: runCatching { savedStateHandle.toRoute<VoteDetailRoute>().voteCode }.getOrDefault("vote_default")
+
+    private var loadDetailJob: Job? = null
 
     private val _uiState = MutableStateFlow(VoteDetailUiState())
     val uiState: StateFlow<VoteDetailUiState> = _uiState.asStateFlow()
@@ -125,7 +128,9 @@ class VoteDetailViewModel(
     }
 
     private fun loadVoteDetail(code: String) {
-        viewModelScope.launch {
+        // [教學實戰修復] 取消前一次 Room Flow 收集，避免舊查詢 (如預設 vote_default) 回傳 null 覆寫新資料
+        loadDetailJob?.cancel()
+        loadDetailJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             repository.getVoteDetail(code)
                 .catch { e ->
