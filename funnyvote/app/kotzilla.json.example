@@ -1,0 +1,12 @@
+{
+  "_comment": "教學範本：請至 https://cloud.kotzilla.io 建立專案後，將此檔複製為 app/kotzilla.json 並填入真實憑證（app/kotzilla.json 已加入 .gitignore 不會進入版控）",
+  "keys": [
+    {
+      "appId": "00000000-0000-0000-0000-000000000000",
+      "applicationPackageName": "com.heaton.funnyvote",
+      "keyId": "00000000-0000-0000-0000-000000000000",
+      "apiKey": "ktz-sdk-replace-with-your-kotzilla-api-key",
+      "isDefault": true
+    }
+  ]
+}

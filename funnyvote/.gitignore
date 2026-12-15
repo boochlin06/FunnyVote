@@ -11,3 +11,5 @@
 .externalNativeBuild
 /.masvs_reports
 google-services.json
+# Kotzilla Platform 憑證（含 API Key，嚴禁提交至版控；請複製 app/kotzilla.json.example 為 app/kotzilla.json）
+kotzilla.json

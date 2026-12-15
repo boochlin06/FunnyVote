@@ -1,18 +1,41 @@
-// =============================================================================
-// [教學 Step 1 - App Module Gradle 設定]
-// 重點變更：
-// 1. 移除 Dagger Hilt plugin 與 kapt/ksp hilt-compiler
-// 2. 導入 Koin 4 BOM（統一管理 koin-android / koin-androidx-compose / koin-test 等版本，避免版本飄移）
-// 3. 加入 Robolectric 與 Koin Test 套件，讓四層整合測試金字塔皆可在 JVM 零模擬器快速執行
-// =============================================================================
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+// =============================================================================
+// [教學 Step 2 - App Module Gradle 設定：Koin 4 + Kotzilla 3.0 安全離線降級]
+//
+// [實戰踩坑：為什麼不直接寫死 id("io.kotzilla.kotzilla-plugin")？]
+// Kotzilla Gradle Plugin 在建置期間會讀取 `app/kotzilla.json` 並嘗試產生金鑰資源或上傳建置報告。
+// 在開源教學專案 / 尚未申請 Kotzilla Key 的開發者 / 離線 CI 環境中，若沒有 `kotzilla.json`，
+// 直接套用插件會造成整份專案無法編譯。
+//
+// [最佳實踐解法]
+// 1. 偵測本地是否存在 `app/kotzilla.json`（且未被 `-Pkotzilla.disabled=true` 手動關閉）。
+// 2. 存在時：動態套用 `io.kotzilla.kotzilla-plugin` 啟用完整 Compose Instrumentation 與平台監控。
+// 3. 不存在時：安全降級跳過插件任務，但仍保留 `io.kotzilla:kotzilla-sdk` 依賴，
+//    確保所有 Kotzilla 相關程式碼與整合測試 100% 可編譯且零網路相依。
+// =============================================================================
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
+}
+
+val kotzillaConfigFile = file("kotzilla.json")
+val isKotzillaDisabledByProp = project.findProperty("kotzilla.disabled")?.toString()?.toBoolean() == true
+val isKotzillaConfigured = kotzillaConfigFile.exists() && !isKotzillaDisabledByProp
+val isDiagnosticDemoEnabled = project.findProperty("kotzilla.diagnosticDemo")?.toString()?.toBoolean() == true
+
+if (isKotzillaConfigured) {
+    // 僅在本地提供 kotzilla.json 時啟用 Kotzilla Gradle Plugin（含 Kotlin 2.2 Compose Instrumentation）
+    apply(plugin = "io.kotzilla.kotzilla-plugin")
+    logger.lifecycle("[Kotzilla] 偵測到 app/kotzilla.json，已啟用 Kotzilla Gradle Plugin 與監控插樁。")
+} else {
+    logger.lifecycle(
+        "[Kotzilla] 未偵測到 app/kotzilla.json（或已透過 -Pkotzilla.disabled=true 停用），" +
+            "已自動進入離線安全模式。如需串接 Kotzilla Console，請參考 app/kotzilla.json.example。"
+    )
 }
 
 android {
@@ -31,6 +54,10 @@ android {
         vectorDrawables {
             useSupportLibrary = true
         }
+
+        // [教學重點] 透過 BuildConfig 讓 App 啟動流程與測試都能清楚感知目前是否具備 Kotzilla 憑證與診斷開關
+        buildConfigField("boolean", "KOTZILLA_CONFIGURED", isKotzillaConfigured.toString())
+        buildConfigField("boolean", "KOTZILLA_DIAGNOSTIC_DEMO", isDiagnosticDemoEnabled.toString())
     }
 
     buildTypes {
@@ -80,7 +107,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.activity:activity-compose:1.10.1")
 
-    // Jetpack Compose (Kotlin 2.2 使用 Compose Compiler Gradle Plugin，不再需要手動指定 kotlinCompilerExtensionVersion)
+    // Jetpack Compose
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
@@ -95,13 +122,19 @@ dependencies {
 
     // =========================================================================
     // [教學重點 - Koin 4 依賴注入套件]
-    // 使用 koin-bom 鎖定所有子模組版本一致，避免 koin-core 與 koin-compose 版本衝突
     // =========================================================================
     val koinBom = platform("io.insert-koin:koin-bom:4.1.1")
     implementation(koinBom)
     implementation("io.insert-koin:koin-android")
     implementation("io.insert-koin:koin-androidx-compose")
     implementation("io.insert-koin:koin-androidx-compose-navigation")
+
+    // =========================================================================
+    // [教學重點 - Kotzilla SDK 3.0.1]
+    // 顯式引入 kotzilla-sdk，確保就算本地處於「無 kotzilla.json 的離線模式」，
+    // 程式碼裡的 analytics() 接線與相關設定類別依然可以順利編譯並通過單元測試。
+    // =========================================================================
+    implementation("io.kotzilla:kotzilla-sdk:3.0.1")
 
     // Room Database (2.7.1 原生支援 Kotlin 2.2 + KSP2)
     val roomVersion = "2.7.1"
@@ -128,7 +161,7 @@ dependencies {
     testImplementation("io.insert-koin:koin-test-junit4")
     testImplementation("io.insert-koin:koin-android-test")
 
-    // Robolectric + AndroidX Test + Compose UI Test（讓 Layer 3 Room In-Memory 與 Layer 4 Compose UI 在 JVM 秒跑）
+    // Robolectric + AndroidX Test + Compose UI Test
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("androidx.test.ext:junit:1.2.1")
