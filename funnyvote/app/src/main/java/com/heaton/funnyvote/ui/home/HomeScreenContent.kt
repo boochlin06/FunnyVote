@@ -18,10 +18,10 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
-import androidx.compose.material3.pulltorefresh.PullToRefreshContainer
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.*
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -292,23 +292,23 @@ fun HomeScreenContent(
             }
         ) { paddingValues ->
             val pullRefreshState = rememberPullToRefreshState()
-            if (pullRefreshState.isRefreshing) {
-                LaunchedEffect(true) {
-                    onIntent(HomeIntent.Refresh)
-                }
-            }
 
-            LaunchedEffect(uiState.isLoading) {
-                if (!uiState.isLoading) {
-                    pullRefreshState.endRefresh()
-                }
-            }
-
-            Box(
+            PullToRefreshBox(
+                isRefreshing = uiState.isLoading,
+                onRefresh = { onIntent(HomeIntent.Refresh) },
+                state = pullRefreshState,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .nestedScroll(pullRefreshState.nestedScrollConnection)
+                    .padding(paddingValues),
+                indicator = {
+                    PullToRefreshDefaults.Indicator(
+                        state = pullRefreshState,
+                        isRefreshing = uiState.isLoading,
+                        modifier = Modifier.align(Alignment.TopCenter),
+                        containerColor = Color.White,
+                        color = FunnyVoteBlue
+                    )
+                }
             ) {
                 if (uiState.isLoading && uiState.votes.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -373,13 +373,6 @@ fun HomeScreenContent(
                         }
                     }
                 }
-
-                PullToRefreshContainer(
-                    state = pullRefreshState,
-                    modifier = Modifier.align(Alignment.TopCenter),
-                    containerColor = Color.White,
-                    contentColor = FunnyVoteBlue
-                )
             }
 
             // 社群分享彈窗 (Share Bottom Sheet)

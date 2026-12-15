@@ -5,14 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.heaton.funnyvote.data.local.entity.UserEntity
 import com.heaton.funnyvote.data.repository.UserRepository
 import com.heaton.funnyvote.data.repository.VoteRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class ProfileViewModel @Inject constructor(
+class ProfileViewModel(
     private val userRepository: UserRepository,
     private val voteRepository: VoteRepository
 ) : ViewModel() {

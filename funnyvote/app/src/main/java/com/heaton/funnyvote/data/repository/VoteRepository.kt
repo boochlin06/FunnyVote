@@ -6,11 +6,9 @@ import com.heaton.funnyvote.data.remote.FunnyVoteApi
 import com.heaton.funnyvote.data.remote.MockVoteDataSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onStart
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class VoteRepository @Inject constructor(
+// [教學註解] 改用 Koin 後，Repository 變成純粹的 Kotlin 類別，完全移除 javax.inject.* 耦合。
+class VoteRepository(
     private val voteDao: VoteDao,
     private val api: FunnyVoteApi
 ) {

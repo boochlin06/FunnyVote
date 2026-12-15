@@ -6,14 +6,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.heaton.funnyvote.data.repository.VoteRepository
 import com.heaton.funnyvote.ui.navigation.VoteDetailRoute
-import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class VoteDetailViewModel @Inject constructor(
+class VoteDetailViewModel(
     private val repository: VoteRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {

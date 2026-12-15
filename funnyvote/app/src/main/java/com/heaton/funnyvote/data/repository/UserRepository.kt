@@ -3,11 +3,9 @@ package com.heaton.funnyvote.data.repository
 import com.heaton.funnyvote.data.local.dao.UserDao
 import com.heaton.funnyvote.data.local.entity.UserEntity
 import kotlinx.coroutines.flow.Flow
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class UserRepository @Inject constructor(
+// [教學註解] 純 Kotlin 類別，透過 Koin RepositoryModule 的 singleOf(::UserRepository) 注入。
+class UserRepository(
     private val userDao: UserDao
 ) {
     fun getUser(): Flow<UserEntity?> {

@@ -5,13 +5,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
 
 @Composable
 fun VoteDetailScreen(
     voteCode: String,
-    viewModel: VoteDetailViewModel = hiltViewModel(key = voteCode),
+    // [教學註解] Koin 原生支援 key 參數，確保切換不同 voteCode 時會取得獨立的 ViewModel 實例
+    viewModel: VoteDetailViewModel = koinViewModel(key = voteCode),
     onNavigateBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

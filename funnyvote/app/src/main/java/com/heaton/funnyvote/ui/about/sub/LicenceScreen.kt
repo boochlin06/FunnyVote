@@ -27,8 +27,8 @@ val licenceList = listOf(
         "Copyright 2024 The Android Open Source Project\nLicensed under the Apache License, Version 2.0."
     ),
     LicenceItem(
-        "Dagger Hilt",
-        "Copyright 2024 Google Inc.\nLicensed under the Apache License, Version 2.0."
+        "Koin DI & Kotzilla SDK",
+        "Copyright 2017-2026 Kotzilla (InsertKoin.io)\nLicensed under the Apache License, Version 2.0."
     ),
     LicenceItem(
         "Room Persistence Library",
