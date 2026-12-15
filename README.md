@@ -1,11 +1,21 @@
-# FunnyVote 趣投票 🗳️ (Modern Android 重構旗艦版)
+# FunnyVote 趣投票 🗳️ (Koin 4 + Kotzilla 整合測試教學分支)
+
+> **🧪 本分支 (`koin-kotzilla-testing`) 專屬導覽**
+> 本分支基於 `modern-android` (`75d8bf9`) 建立，完整示範從 Dagger Hilt 遷移至 **Koin 4.1（純 Constructor DSL）**、整合 **Kotzilla SDK 3.0.1（含離線安全降級與效能診斷開關）**，並建置**四層整合測試金字塔**（33 項 JVM 測試零模擬器一鍵通過 + 1 份 `androidTest` 實機範例）。
+>
+> 👉 **完整教學講義與實戰踩坑手冊請見：[docs/KOIN_KOTZILLA_TESTING_GUIDE.md](docs/KOIN_KOTZILLA_TESTING_GUIDE.md)**
+>
+> ```bash
+> # 零模擬器一鍵驗證全套四層整合測試 + Debug / AndroidTest APK 建置
+> cd funnyvote && ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest
+> ```
 
 <p align="center">
-  <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.0.21-purple.svg?style=flat&logo=kotlin" alt="Kotlin Version" /></a>
+  <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.2.0-purple.svg?style=flat&logo=kotlin" alt="Kotlin Version" /></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4.svg?style=flat&logo=android" alt="Compose Version" /></a>
-  <a href="https://developer.android.com/training/data-storage/room"><img src="https://img.shields.io/badge/Room-2.6.1-green.svg?style=flat" alt="Room DB" /></a>
-  <a href="https://square.github.io/retrofit/"><img src="https://img.shields.io/badge/Retrofit-2.9.0-blue.svg?style=flat" alt="Retrofit Version" /></a>
-  <a href="https://dagger.dev/hilt/"><img src="https://img.shields.io/badge/Hilt-2.51.1-green.svg?style=flat" alt="Hilt Version" /></a>
+  <a href="https://developer.android.com/training/data-storage/room"><img src="https://img.shields.io/badge/Room-2.7.1-green.svg?style=flat" alt="Room DB" /></a>
+  <a href="https://insert-koin.io/"><img src="https://img.shields.io/badge/Koin-4.1.1-orange.svg?style=flat" alt="Koin Version" /></a>
+  <a href="https://kotzilla.io/"><img src="https://img.shields.io/badge/Kotzilla%20SDK-3.0.1-blueviolet.svg?style=flat" alt="Kotzilla SDK" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" /></a>
 </p>
 
@@ -27,12 +37,12 @@
 
 | 組件層級 | 採納技術 / 規格 | 詳細設計與優勢 |
 | :--- | :--- | :--- |
-| **開發語言** | Kotlin 2.0.21 | 全面利用 Kotlin DSL、結構化並發 (Coroutines) 與冷熱串流 (Flow) |
+| **開發語言** | Kotlin 2.2.0 | 全面利用 Kotlin DSL、Compose Compiler Plugin、Coroutines 與 Flow |
 | **UI 範式** | Jetpack Compose (Material 3) | 徹底捨棄 XML Layout，採單一 Activity (`Single-Activity Architecture`) 搭配 Navigation Compose |
 | **架構模式** | MVI (Model-View-Intent) | 統一狀態容器：`UiState` (狀態)、`UiIntent` (意圖事件)、`UiEffect` (一次性導航/彈窗副作用) |
-| **本地快取** | AndroidX Room 2.6.1 | 淘汰舊版 ActiveAndroid / GreenDAO，以型別安全的 SQLite DAO 與 Coroutines 整合 |
-| **網路通訊** | Retrofit 2.9.0 + OkHttp 4.12 | 搭配 `Kotlinx Serialization` 與自訂攔截器，支援掛起函數非同步呼叫 |
-| **依賴注入** | Google Hilt 2.51.1 | 模組化管理 DatabaseModule、NetworkModule 與 RepositoryModule |
+| **本地快取** | AndroidX Room 2.7.1 | 原生支援 Kotlin 2.2 + KSP2，搭配 In-Memory DB 實現零模擬器端對端整合測試 |
+| **網路通訊** | Retrofit 2.11.0 + OkHttp 4.12 | 透過 Koin `named()` Qualifier 抽離 Base URL 與 Timeout，利於測試環境覆寫 |
+| **依賴注入與觀測** | Koin 4.1.1 + Kotzilla SDK 3.0.1 | 純 Constructor DSL 分層模組、四層整合測試金字塔與離線安全 Kotzilla 監控接入 |
 | **非同步調度** | Kotlin Coroutines & Flow | 使用 `viewModelScope`、`Dispatchers.IO`、`SharingStarted.WhileSubscribed(5000)` 確保生命週期安全 |
 
 ---
