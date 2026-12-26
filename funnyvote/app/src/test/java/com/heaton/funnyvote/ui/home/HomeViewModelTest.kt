@@ -9,11 +9,15 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -95,5 +99,33 @@ class HomeViewModelTest {
         coVerify(exactly = 0) { repository.searchVotes("K") }
         coVerify(exactly = 0) { repository.searchVotes("Ko") }
         assertEquals("Kotlin 協程調查", viewModel.uiState.value.votes.first().vote.title)
+    }
+
+    @Test
+    fun `loadVotes surfaces RuntimeException message in uiState`() = runTest {
+        coEvery { repository.getVotesByCategory("new") } returns flow {
+            throw RuntimeException("DB read failed")
+        }
+
+        viewModel.handleIntent(HomeIntent.SelectTab("new"))
+
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals("DB read failed", viewModel.uiState.value.message)
+    }
+
+    @Test
+    fun `loadVotes does not swallow AssertionError into uiState`() {
+        coEvery { repository.getVotesByCategory("new") } returns flow {
+            throw AssertionError("broken invariant")
+        }
+
+        val error = assertThrows(AssertionError::class.java) {
+            runTest {
+                viewModel.handleIntent(HomeIntent.SelectTab("new"))
+            }
+        }
+
+        assertEquals("broken invariant", error.message)
+        assertNull(viewModel.uiState.value.message)
     }
 }

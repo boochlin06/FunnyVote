@@ -3,6 +3,7 @@ package com.heaton.funnyvote.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.heaton.funnyvote.data.repository.VoteRepository
+import com.heaton.funnyvote.util.catchExceptions
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -66,7 +67,7 @@ class HomeViewModel(
         loadVotesJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             repository.getVotesByCategory(currentTab)
-                .catch { e ->
+                .catchExceptions { e ->
                     _uiState.update { it.copy(isLoading = false, message = e.message) }
                 }
                 .collect { list ->
@@ -80,7 +81,7 @@ class HomeViewModel(
         loadVotesJob = viewModelScope.launch {
             delay(SEARCH_DEBOUNCE_MS)
             repository.searchVotes(query)
-                .catch { e ->
+                .catchExceptions { e ->
                     _uiState.update { it.copy(message = e.message) }
                 }
                 .collect { list ->

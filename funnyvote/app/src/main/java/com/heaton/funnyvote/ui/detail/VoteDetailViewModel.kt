@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.heaton.funnyvote.data.repository.VoteRepository
 import com.heaton.funnyvote.ui.navigation.VoteDetailRoute
-import kotlinx.coroutines.CancellationException
+import com.heaton.funnyvote.util.catchExceptions
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
@@ -135,8 +135,7 @@ class VoteDetailViewModel(
         loadDetailJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             repository.getVoteDetail(code)
-                .catch { e ->
-                    if (e is CancellationException) throw e
+                .catchExceptions { e ->
                     _uiState.update { it.copy(isLoading = false, errorMessage = e.message) }
                 }
                 .collect { details ->

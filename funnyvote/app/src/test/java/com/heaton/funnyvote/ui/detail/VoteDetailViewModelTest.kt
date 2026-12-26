@@ -11,6 +11,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
@@ -105,5 +106,34 @@ class VoteDetailViewModelTest {
         }
 
         coVerify { repository.submitVote("vote_101", listOf("opt_1")) }
+    }
+
+    @Test
+    fun `loadVoteDetail surfaces RuntimeException message in uiState`() = runTest {
+        coEvery { repository.getVoteDetail("vote_err") } returns flow {
+            throw RuntimeException("DB error")
+        }
+
+        val vm = VoteDetailViewModel(repository, SavedStateHandle(mapOf("voteCode" to "vote_err")))
+
+        assertFalse(vm.uiState.value.isLoading)
+        assertEquals("DB error", vm.uiState.value.errorMessage)
+    }
+
+    @Test
+    fun `loadVoteDetail does not swallow AssertionError into uiState`() {
+        coEvery { repository.getVoteDetail("vote_assert") } returns flow {
+            throw AssertionError("vote invariant broken")
+        }
+
+        lateinit var vm: VoteDetailViewModel
+        val error = assertThrows(AssertionError::class.java) {
+            runTest {
+                vm = VoteDetailViewModel(repository, SavedStateHandle(mapOf("voteCode" to "vote_assert")))
+            }
+        }
+
+        assertEquals("vote invariant broken", error.message)
+        assertNull(vm.uiState.value.errorMessage)
     }
 }

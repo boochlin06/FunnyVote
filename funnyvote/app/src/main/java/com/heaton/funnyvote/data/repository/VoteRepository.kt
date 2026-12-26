@@ -4,6 +4,7 @@ import com.heaton.funnyvote.data.local.dao.VoteDao
 import com.heaton.funnyvote.data.local.entity.VoteWithDetails
 import com.heaton.funnyvote.data.remote.FunnyVoteApi
 import com.heaton.funnyvote.data.remote.MockVoteDataSource
+import com.heaton.funnyvote.util.runSuspendCatching
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onStart
 
@@ -52,7 +53,7 @@ class VoteRepository(
     }
 
     suspend fun addNewOption(voteCode: String, optionTitle: String): Result<Unit> {
-        return runCatching {
+        return runSuspendCatching {
             val optCode = "opt_${System.currentTimeMillis()}_${(100..999).random()}"
             val newOption = com.heaton.funnyvote.data.local.entity.OptionEntity(
                 voteCode = voteCode,
@@ -66,7 +67,7 @@ class VoteRepository(
     }
 
     suspend fun submitVote(voteCode: String, selectedOptionCodes: List<String>): Result<Unit> {
-        return runCatching {
+        return runSuspendCatching {
             selectedOptionCodes.forEach { optCode ->
                 voteDao.incrementOptionCount(optCode)
             }
@@ -81,7 +82,7 @@ class VoteRepository(
         password: String?,
         isMultiChoice: Boolean
     ): Result<String> {
-        return runCatching {
+        return runSuspendCatching {
             val created = MockVoteDataSource.createVote(
                 title = title,
                 options = options,
