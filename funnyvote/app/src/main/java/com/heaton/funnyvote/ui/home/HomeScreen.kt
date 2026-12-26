@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 
@@ -19,6 +20,7 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val currentOnNavigateToDetail by rememberUpdatedState(onNavigateToDetail)
 
     LaunchedEffect(Unit) {
         viewModel.uiEffect.collect { effect ->
@@ -27,7 +29,7 @@ fun HomeScreen(
                     snackbarHostState.showSnackbar(effect.message)
                 }
                 is HomeUiEffect.NavigateToDetail -> {
-                    onNavigateToDetail(effect.voteCode)
+                    currentOnNavigateToDetail(effect.voteCode)
                 }
             }
         }

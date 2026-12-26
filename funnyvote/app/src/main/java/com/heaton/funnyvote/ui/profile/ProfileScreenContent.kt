@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,7 +32,7 @@ fun ProfileScreenContent(
     onIntent: (ProfileIntent) -> Unit,
     onNavigateBack: () -> Unit,
     onVoteClick: (String) -> Unit = {},
-    snackbarHostState: SnackbarHostState = SnackbarHostState()
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     Scaffold(
         containerColor = FunnyVoteWindowBg,
@@ -60,7 +61,7 @@ fun ProfileScreenContent(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             // 1. 個人資料卡片 (包含折疊底圖與圓形頭像)
-            item {
+            item(key = "profile_header", contentType = "profile_header") {
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -172,7 +173,7 @@ fun ProfileScreenContent(
             }
 
             // 2. 雙 Tab 分頁選單 (PersonalActivity.TabsAdapter: 1. 我發起的投票, 2. 我的收藏)
-            item {
+            item(key = "profile_tabs", contentType = "profile_tabs") {
                 TabRow(
                     selectedTabIndex = uiState.selectedTabIndex,
                     containerColor = Color.White,
@@ -216,7 +217,7 @@ fun ProfileScreenContent(
             // 3. 渲染投票列表或空狀態
             val currentList = if (uiState.selectedTabIndex == 0) uiState.createdVotes else uiState.favoriteVotes
             if (currentList.isEmpty()) {
-                item {
+                item(key = "empty_state", contentType = "empty_state") {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -240,7 +241,11 @@ fun ProfileScreenContent(
                     }
                 }
             } else {
-                items(currentList, key = { it.vote.voteCode }) { voteItem ->
+                items(
+                    items = currentList,
+                    key = { it.vote.voteCode },
+                    contentType = { "vote_card" }
+                ) { voteItem ->
                     ClassicVoteCard(
                         item = voteItem,
                         onClick = { onVoteClick(voteItem.vote.voteCode) },

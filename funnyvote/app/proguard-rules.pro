@@ -24,8 +24,5 @@
     @androidx.room.* <methods>;
 }
 
-# 4. Hilt / Dagger DI 保留規則
+# 4. ViewModel keep rule（已移除 Hilt/@javax.inject.Inject 舊規則）
 -keep class * extends androidx.lifecycle.ViewModel
--keepclasseswithmembers class * {
-    @javax.inject.Inject <init>(...);
-}

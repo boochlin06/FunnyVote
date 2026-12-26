@@ -14,10 +14,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -32,6 +34,7 @@ fun WelcomeScreen(
     modifier: Modifier = Modifier
 ) {
     val alphaAnim = remember { Animatable(0f) }
+    val currentOnNavigateToHome by rememberUpdatedState(onNavigateToHome)
 
     LaunchedEffect(Unit) {
         alphaAnim.animateTo(
@@ -39,7 +42,7 @@ fun WelcomeScreen(
             animationSpec = tween(durationMillis = 600)
         )
         delay(1000)
-        onNavigateToHome()
+        currentOnNavigateToHome()
     }
 
     Box(
@@ -50,7 +53,7 @@ fun WelcomeScreen(
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.alpha(alphaAnim.value)
+            modifier = Modifier.graphicsLayer { alpha = alphaAnim.value }
         ) {
             Image(
                 painter = painterResource(id = R.mipmap.ic_launcher),

@@ -10,6 +10,8 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -65,5 +67,33 @@ class HomeViewModelTest {
             assertEquals("已加入收藏", (effect as HomeUiEffect.ShowSnackbar).message)
         }
         coVerify { repository.toggleFavorite("code1", false) }
+    }
+
+    @Test
+    fun `intent UpdateSearchQuery debounces rapid typing to a single repository call`() = runTest {
+        val searchVotes = listOf(
+            VoteWithDetails(
+                vote = VoteEntity(voteCode = "code_k", title = "Kotlin 協程調查", isFavorite = false),
+                options = emptyList()
+            )
+        )
+        coEvery { repository.searchVotes(any()) } returns flowOf(searchVotes)
+
+        viewModel.handleIntent(HomeIntent.UpdateSearchQuery("K"))
+        advanceTimeBy(100)
+        viewModel.handleIntent(HomeIntent.UpdateSearchQuery("Ko"))
+        advanceTimeBy(100)
+        viewModel.handleIntent(HomeIntent.UpdateSearchQuery("Kotlin"))
+
+        advanceTimeBy(249)
+        runCurrent()
+        coVerify(exactly = 0) { repository.searchVotes(any()) }
+
+        advanceTimeBy(1)
+        runCurrent()
+        coVerify(exactly = 1) { repository.searchVotes("Kotlin") }
+        coVerify(exactly = 0) { repository.searchVotes("K") }
+        coVerify(exactly = 0) { repository.searchVotes("Ko") }
+        assertEquals("Kotlin 協程調查", viewModel.uiState.value.votes.first().vote.title)
     }
 }

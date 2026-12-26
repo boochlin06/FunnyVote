@@ -34,7 +34,7 @@ fun CreateVoteScreenContent(
     uiState: CreateVoteUiState,
     onIntent: (CreateVoteIntent) -> Unit,
     onNavigateBack: () -> Unit,
-    snackbarHostState: SnackbarHostState = SnackbarHostState()
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     var selectedTab by remember { mutableIntStateOf(0) } // 0: 選項設定, 1: 高級規則
 

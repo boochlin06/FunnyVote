@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 
@@ -15,6 +16,7 @@ fun CreateVoteScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
     LaunchedEffect(Unit) {
         viewModel.uiEffect.collect { effect ->
@@ -23,7 +25,7 @@ fun CreateVoteScreen(
                     snackbarHostState.showSnackbar(effect.message)
                 }
                 is CreateVoteUiEffect.NavigateToDetail -> {
-                    onNavigateBack() // 返回首頁以查看新建立的投票
+                    currentOnNavigateBack() // 返回首頁以查看新建立的投票
                 }
             }
         }

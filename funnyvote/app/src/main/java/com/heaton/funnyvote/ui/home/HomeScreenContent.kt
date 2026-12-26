@@ -49,7 +49,7 @@ fun HomeScreenContent(
     onProfileClick: () -> Unit,
     onAboutClick: () -> Unit = {},
     onTutorialClick: () -> Unit = {},
-    snackbarHostState: SnackbarHostState = SnackbarHostState()
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
@@ -342,7 +342,7 @@ fun HomeScreenContent(
                     ) {
                         // 1. 焦點推薦輪播卡片 (Promotion Carousel)
                         if (uiState.searchQuery.isEmpty() && uiState.votes.isNotEmpty()) {
-                            item {
+                            item(key = "promo_carousel", contentType = "promo_carousel") {
                                 PromotionCarousel(
                                     items = uiState.votes.take(3),
                                     onVoteClick = onVoteClick
@@ -353,7 +353,8 @@ fun HomeScreenContent(
                         // 2. 投票清單
                         items(
                             items = uiState.votes,
-                            key = { it.vote.voteCode }
+                            key = { it.vote.voteCode },
+                            contentType = { "vote_card" }
                         ) { item ->
                             ClassicVoteCard(
                                 item = item,
@@ -723,13 +724,13 @@ fun ClassicVoteCard(
                                 Spacer(modifier = Modifier.width(22.dp))
                             }
 
-                            val animatedRatio by animateFloatAsState(
+                            val animatedRatio = animateFloatAsState(
                                 targetValue = ratio,
                                 label = "wall_ratio_anim"
                             )
 
                             LinearProgressIndicator(
-                                progress = animatedRatio,
+                                progress = { animatedRatio.value },
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(14.dp)

@@ -5,8 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.heaton.funnyvote.data.repository.VoteRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+
+private const val SEARCH_DEBOUNCE_MS = 250L
 
 class HomeViewModel(
     private val repository: VoteRepository
@@ -75,6 +78,7 @@ class HomeViewModel(
     private fun performSearch(query: String) {
         loadVotesJob?.cancel()
         loadVotesJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MS)
             repository.searchVotes(query)
                 .catch { e ->
                     _uiState.update { it.copy(message = e.message) }

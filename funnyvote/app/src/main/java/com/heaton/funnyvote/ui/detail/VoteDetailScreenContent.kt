@@ -41,7 +41,7 @@ fun VoteDetailScreenContent(
     uiState: VoteDetailUiState,
     onIntent: (VoteDetailIntent) -> Unit,
     onNavigateBack: () -> Unit,
-    snackbarHostState: SnackbarHostState = SnackbarHostState()
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 ) {
     val vote = uiState.voteWithDetails?.vote
     val rawOptions = uiState.voteWithDetails?.options ?: emptyList()
@@ -51,6 +51,8 @@ fun VoteDetailScreenContent(
     val options = remember(rawOptions, isSortedByCount) {
         if (isSortedByCount) rawOptions.sortedByDescending { it.count } else rawOptions
     }
+    val totalVotes = remember(options) { options.sumOf { it.count }.coerceAtLeast(1) }
+    val maxCount = remember(options) { options.maxOfOrNull { it.count } ?: 0 }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
 
@@ -200,7 +202,7 @@ fun VoteDetailScreenContent(
                     contentPadding = PaddingValues(top = 12.dp, start = 12.dp, end = 12.dp, bottom = 90.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    item {
+                    item(key = "vote_header", contentType = "vote_header") {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(4.dp),
@@ -273,12 +275,14 @@ fun VoteDetailScreenContent(
                         }
                     }
 
-                    items(options, key = { it.optionCode }) { option ->
+                    items(
+                        items = options,
+                        key = { it.optionCode },
+                        contentType = { "option_card" }
+                    ) { option ->
                         val isSelected = uiState.selectedOptionCodes.contains(option.optionCode)
-                        val totalVotes = options.sumOf { it.count }.coerceAtLeast(1)
                         val ratio = (option.count.toFloat() / totalVotes.toFloat()).coerceIn(0f, 1f)
                         val percentage = ratio * 100f
-                        val maxCount = options.maxOfOrNull { it.count } ?: 0
                         val isChampion = option.count > 0 && option.count == maxCount
 
                         ClassicOptionDetailCard(
@@ -297,7 +301,7 @@ fun VoteDetailScreenContent(
 
                     // 自由新增選項卡片 (card_view_item_unpoll_create_new_option)
                     if (vote.isUserCanAddOption && !vote.isVoted) {
-                        item {
+                        item(key = "add_option_card", contentType = "add_option_card") {
                             Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -452,7 +456,7 @@ fun ClassicOptionDetailCard(
     isMultiChoice: Boolean,
     onClick: () -> Unit
 ) {
-    val animatedProgress by animateFloatAsState(targetValue = if (isVoted) ratio else 0f, label = "progress")
+    val animatedProgress = animateFloatAsState(targetValue = if (isVoted) ratio else 0f, label = "progress")
 
     Card(
         modifier = Modifier
@@ -518,7 +522,7 @@ fun ClassicOptionDetailCard(
             if (isVoted) {
                 Spacer(modifier = Modifier.height(8.dp))
                 LinearProgressIndicator(
-                    progress = { animatedProgress },
+                    progress = { animatedProgress.value },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)

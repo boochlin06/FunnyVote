@@ -88,7 +88,7 @@ class KoinComposeUiIntegrationTest : KoinTest {
      */
     private fun waitForUi(timeoutMillis: Long = 5_000, condition: () -> Boolean) {
         composeTestRule.waitUntil(timeoutMillis = timeoutMillis) {
-            ShadowLooper.idleMainLooper()
+            ShadowLooper.idleMainLooper(50, java.util.concurrent.TimeUnit.MILLISECONDS)
             condition()
         }
     }
