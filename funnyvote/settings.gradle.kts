@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "FunnyVote"
 include(":app")
+include(":baselineprofile")
