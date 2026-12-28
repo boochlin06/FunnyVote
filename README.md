@@ -1,21 +1,27 @@
-# FunnyVote 趣投票 🗳️ (Koin 4 + Kotzilla 整合測試教學分支)
+# FunnyVote 趣投票 🗳️ (AGP 9.6 + Koin 4 + Kotzilla + Baseline Profile 教學分支)
 
-> **🧪 本分支 (`koin-kotzilla-testing`) 專屬導覽**
-> 本分支基於 `modern-android` (`75d8bf9`) 建立，完整示範從 Dagger Hilt 遷移至 **Koin 4.1（純 Constructor DSL）**、整合 **Kotzilla SDK 3.0.1（含離線安全降級與效能診斷開關）**，並建置**四層整合測試金字塔**（33 項 JVM 測試零模擬器一鍵通過 + 1 份 `androidTest` 實機範例）。
+> **🧪 本分支 (`koin-kotzilla-testing`，與 `agp-9-6-modernization` 同步) 專屬導覽**
+> 本分支基於 `modern-android` (`75d8bf9`) 持續演進，已完成 **AGP `9.6.0-rc01` + Gradle `9.9.3` + Built-in Kotlin `2.5.0`** 升級（透過 `com.android.settings` 集中管理 SDK 與 Kotlin 版本），並完整示範：
+> - 從 Dagger Hilt 遷移至 **Koin 4.1.1（純 Constructor DSL）**＋ **Kotzilla SDK 3.0.1（離線安全降級與效能診斷開關）**
+> - 新增 **`:baselineprofile` 模組**（Startup Profile + `dexLayoutOptimization = true`，已由 API 35 ARM64 GMD 實測生成 `baseline-prof.txt` / `startup-prof.txt`）
+> - 強化 **Coroutines / Flow 例外邊界**（`catchTyped`、`catchExceptions`、`runSuspendCatching`，防止誤吞 `Error` 與 `CancellationException`）
+> - **60 項零模擬器 JVM 測試**（`testDebugUnitTest` 57 條 JUnit 4 ＋ `koinGraphSuite` 3 條 JUnit 5 Custom Test Suite，開啟 `enableMarkdownReport=true` 產出精簡 `report.md` 報表）＋ 1 份 `androidTest` 實機範例
 >
 > 👉 **完整教學講義與實戰踩坑手冊請見：[docs/KOIN_KOTZILLA_TESTING_GUIDE.md](docs/KOIN_KOTZILLA_TESTING_GUIDE.md)**
 >
 > ```bash
-> # 零模擬器一鍵驗證全套四層整合測試 + Debug / AndroidTest APK 建置
-> cd funnyvote && ./gradlew testDebugUnitTest assembleDebug assembleDebugAndroidTest
+> # 零模擬器一鍵驗證 60 項 JVM 測試（含 JUnit 5 Custom Suite）+ Release APK 建置
+> cd funnyvote && ./gradlew :app:testDebugUnitTest :app:testDebugKoinGraphSuiteDefaultTestSuite :app:assembleRelease
 > ```
 
 <p align="center">
-  <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.2.0-purple.svg?style=flat&logo=kotlin" alt="Kotlin Version" /></a>
+  <a href="https://kotlinlang.org/"><img src="https://img.shields.io/badge/Kotlin-2.5.0-purple.svg?style=flat&logo=kotlin" alt="Kotlin Version" /></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4.svg?style=flat&logo=android" alt="Compose Version" /></a>
-  <a href="https://developer.android.com/training/data-storage/room"><img src="https://img.shields.io/badge/Room-2.7.1-green.svg?style=flat" alt="Room DB" /></a>
+  <a href="https://developer.android.com/training/data-storage/room"><img src="https://img.shields.io/badge/Room-2.8.5-green.svg?style=flat" alt="Room DB" /></a>
   <a href="https://insert-koin.io/"><img src="https://img.shields.io/badge/Koin-4.1.1-orange.svg?style=flat" alt="Koin Version" /></a>
+  <a href="https://developer.android.com/build"><img src="https://img.shields.io/badge/AGP-9.6.0--rc01-3DDC84.svg?style=flat&logo=android" alt="AGP Version" /></a>
   <a href="https://kotzilla.io/"><img src="https://img.shields.io/badge/Kotzilla%20SDK-3.0.1-blueviolet.svg?style=flat" alt="Kotzilla SDK" /></a>
+  <a href="https://developer.android.com/topic/performance/baselineprofiles/overview"><img src="https://img.shields.io/badge/Baseline%20Profile-1.5.0-0A66C2.svg?style=flat" alt="Baseline Profile" /></a>
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License" /></a>
 </p>
 
@@ -37,13 +43,15 @@
 
 | 組件層級 | 採納技術 / 規格 | 詳細設計與優勢 |
 | :--- | :--- | :--- |
-| **開發語言** | Kotlin 2.2.0 | 全面利用 Kotlin DSL、Compose Compiler Plugin、Coroutines 與 Flow |
+| **建置工具鏈** | AGP 9.6.0-rc01 + Gradle 9.9.3 | `com.android.settings` 集中管理 SDK 與 Kotlin 版本，啟用 `customSuites`、`enableMarkdownReport` (`report.md`) 與 `reportAggregationSupport` |
+| **開發語言** | Built-in Kotlin 2.5.0 | 移除獨立 `org.jetbrains.kotlin.android` 插件，利用 Compose Compiler Plugin、Coroutines 與 Flow |
 | **UI 範式** | Jetpack Compose (Material 3) | 徹底捨棄 XML Layout，採單一 Activity (`Single-Activity Architecture`) 搭配 Navigation Compose |
 | **架構模式** | MVI (Model-View-Intent) | 統一狀態容器：`UiState` (狀態)、`UiIntent` (意圖事件)、`UiEffect` (一次性導航/彈窗副作用) |
-| **本地快取** | AndroidX Room 2.7.1 | 原生支援 Kotlin 2.2 + KSP2，搭配 In-Memory DB 實現零模擬器端對端整合測試 |
+| **本地快取** | AndroidX Room 2.8.5 + KSP 2.3.16 | 搭配 In-Memory DB 實現零模擬器端對端整合測試（Robolectric 4.18.1） |
 | **網路通訊** | Retrofit 2.11.0 + OkHttp 4.12 | 透過 Koin `named()` Qualifier 抽離 Base URL 與 Timeout，利於測試環境覆寫 |
 | **依賴注入與觀測** | Koin 4.1.1 + Kotzilla SDK 3.0.1 | 純 Constructor DSL 分層模組、四層整合測試金字塔與離線安全 Kotzilla 監控接入 |
-| **非同步調度** | Kotlin Coroutines & Flow | 使用 `viewModelScope`、`Dispatchers.IO`、`SharingStarted.WhileSubscribed(5000)` 確保生命週期安全 |
+| **啟動最佳化** | Baseline / Startup Profiles (1.5.0) | `dexLayoutOptimization = true`＋`:baselineprofile` 模組生成 `baseline-prof.txt` / `startup-prof.txt`，搭配 `profileinstaller:1.4.1` |
+| **非同步與例外邊界** | Kotlin Coroutines & Flow | 使用 `viewModelScope`、`Dispatchers.IO`、`catchTyped` / `catchExceptions` / `runSuspendCatching` 防誤吞 `Error` 與 `CancellationException` |
 
 ---
 
@@ -119,21 +127,23 @@ flowchart TD
 
 ```text
 funnyvote/
-├── app/src/main/java/com/heaton/funnyvote/
-│   ├── MainActivity.kt                     # 單一 Activity
-│   ├── FunnyVoteApplication.kt             # Hilt Application 入口
-│   ├── data/
-│   │   ├── local/                          # Room Database (VoteEntity, OptionEntity, AppDatabase)
-│   │   ├── remote/                         # Retrofit API Services & DTO
-│   │   ├── model/                          # 核心 Domain Model
-│   │   └── repository/                     # VoteRepository (整合 Room 與 Remote API)
-│   ├── di/                                 # Hilt 依賴注入 (DatabaseModule, NetworkModule)
-│   └── ui/
-│       ├── base/                           # MVI 基礎架構 (MviViewModel)
-│       ├── navigation/                     # AppNavigation 路由清單
-│       ├── theme/                          # Material 3 主題系統
-│       └── screens/                        # 現代 Compose 畫面
-└── app/src/test/                           # 完整單元測試 (12 項 ViewModel 狀態驗證)
+├── app/
+│   ├── src/main/java/com/heaton/funnyvote/
+│   │   ├── MainActivity.kt                     # 單一 Activity（無 DI 樣板）
+│   │   ├── FunnyVoteApplication.kt             # Koin 4.1 + Kotzilla 3.0 入口
+│   │   ├── data/
+│   │   │   ├── local/                          # Room Database (VoteEntity, OptionEntity, AppDatabase)
+│   │   │   ├── remote/                         # Retrofit API Services & Mock DataSource
+│   │   │   └── repository/                     # VoteRepository / UserRepository (runSuspendCatching)
+│   │   ├── di/                                 # Koin Constructor DSL (App/Database/Network/Repository/ViewModel/Kotzilla)
+│   │   ├── util/
+│   │   │   ├── CoroutineExceptionExtensions.kt # catchTyped / catchExceptions / runSuspendCatching
+│   │   │   └── NgramUtil.kt                    # Bi-gram 切詞與 60 字 DoW 截斷防護
+│   │   └── ui/                                 # MVI + Jetpack Compose 完整畫面
+│   ├── src/release/generated/baselineProfiles/ # baseline-prof.txt & startup-prof.txt (API 35 GMD 實測生成)
+│   ├── src/test/                               # 57 項 JUnit 4 + Robolectric + Koin 四層測試
+│   └── src/koinGraphSuite/                     # 3 項 JUnit 5 Custom Test Suite 架構護欄測試
+└── baselineprofile/                            # Baseline / Startup Profile 生成與 Macrobenchmark 模組
 ```
 
 ---
@@ -170,9 +180,14 @@ funnyvote/
    │
    ├─► [mvi-rewrite] ────► 2024 架構規範：嚴格 MVI (UDF) 單向資料流
    │
-   ├─► [modern-android] (★ Current)
+   ├─► [modern-android]
    │                       └─► 2026 現代完備：Compose 100% 畫面補全、Room 快取、
    │                           Hilt 依賴注入、雙重 QA 驗收 100% 通過
+   │
+   ├─► [koin-kotzilla-testing] / [agp-9-6-modernization] (★ Current)
+   │                       └─► 2026 現代化實戰：Koin 4.1 + Kotzilla 3.0、Coroutines 例外防護、
+   │                           :baselineprofile (Startup Profile + DEX 重排)、AGP 9.6.0-rc01 +
+   │                           Gradle 9.9.3 + Built-in Kotlin 2.5.0 + Custom Test Suites + report.md
    │
    └─► [feature/firebase-backend]
                            └─► 2026 雲原生旗艦版：Firebase Serverless、Cloud Firestore、
@@ -187,12 +202,14 @@ funnyvote/
 # 1. 進入 Android 專案目錄
 cd funnyvote
 
-# 2. 執行單元測試
-export JAVA_HOME=/path/to/java18
-./gradlew testDebugUnitTest
+# 2. 執行全部 60 項 JVM 測試（57 項 JUnit 4 + 3 項 JUnit 5 koinGraphSuite，同步產出 report.md）
+export JAVA_HOME=/path/to/java18 # 或 JDK 17 / 21+
+./gradlew :app:testDebugUnitTest :app:testDebugKoinGraphSuiteDefaultTestSuite
 
-# 3. 編譯並打包 Debug APK
-./gradlew assembleDebug
+# 3. 編譯並打包 Release APK（含 R8 與 lintVitalRelease）
+./gradlew :app:assembleRelease
+
+# 4. 編譯並打包 Debug APK
 
 # 4. 安裝至實體手機或模擬器
 adb install -r app/build/outputs/apk/debug/app-debug.apk
