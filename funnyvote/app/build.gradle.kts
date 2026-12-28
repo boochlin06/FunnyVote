@@ -16,7 +16,6 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // =============================================================================
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.devtools.ksp")
@@ -41,13 +40,9 @@ if (isKotzillaConfigured) {
 
 android {
     namespace = "com.heaton.funnyvote"
-    // Kotzilla SDK 2.2+/3.x 與最新 AndroidX 套件建議使用 compileSdk 35
-    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.heaton.funnyvote"
-        minSdk = 24
-        targetSdk = 35
         versionCode = 15
         versionName = "3.1.0-koin-kotzilla"
 
@@ -88,6 +83,27 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
+        }
+        customSuites {
+            create("koinGraphSuite") {
+                targetVariants += "debug"
+                hostJar {
+                    enableAndroidResources = true
+                    dependencies {
+                        implementation("org.junit.jupiter:junit-jupiter-api:5.14.5")
+                        implementation("io.insert-koin:koin-test:4.1.1")
+                        implementation("io.insert-koin:koin-android-test:4.1.1")
+                    }
+                }
+                useJunitEngine {
+                    includeEngines += "junit-jupiter"
+                    enginesDependencies.add("org.junit.jupiter:junit-jupiter-engine:5.14.5")
+                    enginesDependencies.add("org.junit.platform:junit-platform-launcher:1.14.5")
+                }
+                targets {
+                    create("default")
+                }
+            }
         }
     }
     packaging {
@@ -147,8 +163,8 @@ dependencies {
     // =========================================================================
     implementation("io.kotzilla:kotzilla-sdk:3.0.1")
 
-    // Room Database (2.7.1 原生支援 Kotlin 2.2 + KSP2)
-    val roomVersion = "2.7.1"
+    // Room Database (2.8.5 搭配 KSP 2.3.16 與 AGP 9.6 Built-in Kotlin)
+    val roomVersion = "2.8.5"
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
@@ -173,7 +189,7 @@ dependencies {
     testImplementation("io.insert-koin:koin-android-test")
 
     // Robolectric + AndroidX Test + Compose UI Test
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("androidx.test.ext:junit:1.2.1")
     testImplementation("androidx.room:room-testing:$roomVersion")

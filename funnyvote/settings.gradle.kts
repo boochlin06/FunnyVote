@@ -11,6 +11,20 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
+
+plugins {
+    id("com.android.settings") version "9.6.0-rc01"
+}
+
+android {
+    kotlinGradlePluginVersion = "2.5.0"
+    compileSdk {
+        version = release(35)
+    }
+    minSdk { version = release(24) }
+    targetSdk { version = release(35) }
+}
+
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
